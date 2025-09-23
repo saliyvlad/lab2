@@ -1,181 +1,297 @@
-#!/bin/bash
-
-# Ввод названия каталога
-read -p "Введите название каталога: " dirname
-
-# Проверка существования каталога
-if [ -d "$dirname" ]; then
-    echo "Каталог $dirname существует."
-else
-    echo "Каталог $dirname не существует."
-    exit 1
-fi
-
-# Поиск файла, имя которого начинается с символа 'a'
-file=$(find "$dirname" -type f -name "a*")
-if [ -z "$file" ]; then
-    echo "Файл, начинающийся с 'a', не найден."
-    exit 1
-fi
-
-echo "Найден файл: $file"
-
-# Замена знаков пунктуации на '#'
-tr -c '[:alnum:][:space:]' '#' < "$file" > "${file%.txt}.UP"
-
-# Сохранение в каталог Z54
-mv "${file%.txt}.UP" "Z54/"
-
-echo "Преобразованный файл сохранен в каталоге Z54 с именем ${file##*/}.UP"
-
-
-
-
-#!/bin/bash
-
-# Ввод названия каталога
-read -p "Введите название каталога: " dir_name
-
-# Проверка существования каталога
-if [ -d "$dir_name" ]; then
-    echo "Каталог существует."
-else
-    echo "Каталог не существует."
-    exit 1
-fi
-
-# Поиск файла, начинающегося с 'a'
-file=$(find "$dir_name" -type f -name 'a*' | head -n 1)
-
-if [ -z "$file" ]; then
-    echo "Файл не найден."
-    exit 1
-fi
-
-
-
-
-
-# Замена знаков пунктуации на '#'
-new_file="${file%.txt}.UP"  # Предполагается, что файл имеет расширение .txt
-tr -c '[:alnum:][:space:]' '#' < "$file" > "$new_file"
-
-echo "Преобразованный файл сохранен как $new_file."
-
-
-
-
-
-
-
-
-
+#include <stdlib.h>
 #include <stdio.h>
+#include <math.h>
+#include <time.h>
+#define N 100
 
-// Версия 1: Поиск первого и последнего вхождения отдельно
-void BSearchAll1(int arr[], int n, int key, int *first, int *last, int *comparisons) {
-    *comparisons = 0;
-    int low = 0, high = n - 1;
-    *first = -1;
-    
-    // Поиск первого вхождения
-    while (low <= high) {
-        int mid = low + (high - low) / 2;
-        (*comparisons)++;
-        
-        if (arr[mid] >= key) {
-            high = mid - 1;
-        } else {
-            low = mid + 1;
-        }
-    }
-    
-    if (low < n && arr[low] == key) {
-        *first = low;
-    } else {
-        *first = -1;
-        *last = -1;
-        return;
-    }
-    
-    // Поиск последнего вхождения
-    low = 0;
-    high = n - 1;
-    while (low <= high) {
-        int mid = low + (high - low) / 2;
-        (*comparisons)++;
-        
-        if (arr[mid] <= key) {
-            low = mid + 1;
-        } else {
-            high = mid - 1;
-        }
-    }
-    
-    *last = high;
+typedef struct Vertex
+{
+    int Data;
+    struct Vertex *Left;
+    struct Vertex *Right;
+} Vertex;
+
+Vertex *create_vertex(int Data)
+{
+    Vertex *newVertex = (Vertex *)malloc(sizeof(Vertex));
+    newVertex->Data = Data;
+    newVertex->Left = NULL;
+    newVertex->Right = NULL;
+    return newVertex;
 }
 
-// Версия 2: Оптимизированный поиск всех вхождений
-void BSearchAll2(int arr[], int n, int key, int *first, int *last, int *comparisons) {
-    *comparisons = 0;
-    *first = -1;
-    *last = -1;
-    
-    int low = 0, high = n - 1;
-    
-    // Поиск первого вхождения
-    while (low <= high) {
-        int mid = low + (high - low) / 2;
-        (*comparisons)++;
-        
-        if (arr[mid] >= key) {
-            high = mid - 1;
-        } else {
-            low = mid + 1;
-        }
+void Left_to_Right(Vertex *p)
+{
+    if (p != NULL)
+    {
+        Left_to_Right(p->Left);
+        printf("%d ", p->Data);
+        Left_to_Right(p->Right);
     }
-    
-    if (low >= n || arr[low] != key) {
-        return;
-    }
-    *first = low;
-    
-    // Поиск последнего вхождения
-    high = n - 1;
-    while (low <= high) {
-        int mid = low + (high - low) / 2;
-        (*comparisons)++;
-        
-        if (arr[mid] <= key) {
-            low = mid + 1;
-        } else {
-            high = mid - 1;
-        }
-    }
-    
-    *last = high;
 }
 
-int main() {
-    int arr[] = {1, 2, 2, 2, 3, 4, 4, 4, 4, 5, 6};
-    int n = sizeof(arr) / sizeof(arr[0]);
-    int key = 4;
-    
-    int first1, last1, comp1;
-    int first2, last2, comp2;
-    
-    BSearchAll1(arr, n, key, &first1, &last1, &comp1);
-    BSearchAll2(arr, n, key, &first2, &last2, &comp2);
-    
-    printf("Версия 1:\n");
-    printf("Первое вхождение: %d\n", first1);
-    printf("Последнее вхождение: %d\n", last1);
-    printf("Количество сравнений: %d\n", comp1);
-    
-    printf("\nВерсия 2:\n");
-    printf("Первое вхождение: %d\n", first2);
-    printf("Последнее вхождение: %d\n", last2);
-    printf("Количество сравнений: %d\n", comp2);
-    
+int Search(Vertex *p, int X)
+{
+    while (p != NULL)
+    {
+        if (X < p->Data)
+        {
+            p = p->Left;
+        }
+        else if (X > p->Data)
+        {
+            p = p->Right;
+        }
+        else
+            break;
+    }
+    return (p != NULL);
+}
+
+int Size(Vertex *p)
+{
+    if (p == NULL)
+    {
+        return 0;
+    }
+    else
+    {
+        return 1 + Size(p->Left) + Size(p->Right);
+    }
+}
+
+int CheckSum(Vertex *p)
+{
+    if (p == NULL)
+    {
+        return 0;
+    }
+    else
+    {
+        return p->Data + CheckSum(p->Left) + CheckSum(p->Right);
+    }
+}
+
+int Height(Vertex *p)
+{
+    if (p == NULL)
+    {
+        return 0;
+    }
+    else
+    {
+        int LeftHeight = Height(p->Left);
+        int RightHeight = Height(p->Right);
+        return 1 + (LeftHeight > RightHeight ? LeftHeight : RightHeight);
+    }
+}
+
+int PathLengthSum(Vertex *p, int level)
+{
+    if (p == NULL)
+    {
+        return 0;
+    }
+    else
+    {
+        return level +
+               PathLengthSum(p->Left, level + 1) +
+               PathLengthSum(p->Right, level + 1);
+    }
+}
+
+float AverageHeight(Vertex *root)
+{
+    if (root == NULL)
+    {
+        return 0.0f;
+    }
+    int total_path_length = PathLengthSum(root, 1);
+    int tree_size = Size(root);
+    return (float)total_path_length / tree_size;
+}
+
+void generator(int arr[], int n)
+{
+    srand(time(NULL));
+    printf("\033[34mГенерация случайной последовательности:\033[0m ");
+    int count = 0;
+    while (count < n)
+    {
+        int num = rand() % 1001;
+        int isUnique = 1;
+        for (int i = 0; i < count; i++)
+        {
+            if (arr[i] == num)
+            {
+                isUnique = 0;
+                break;
+            }
+        }
+        if (isUnique)
+        {
+            arr[count] = num;
+            count++;
+            printf("%d ", num);
+        }
+    }
+}
+
+void PrintMas(int n, int A[])
+{
+    for (int i = 0; i < n; i++)
+    {
+        printf("%d ", A[i]);
+    }
+    printf("\n");
+}
+
+int insertSort(int n, int A[])
+{
+    int C = 0;
+    int M = 0;
+
+    for (int i = 1; i < n; i++)
+    {
+        int t = A[i];
+        int j = i - 1;
+        M++;
+
+        while (j >= 0 && t < A[j])
+        {
+            C++;
+            A[j + 1] = A[j];
+            M++;
+            j--;
+        }
+        if (j >= 0)
+        {
+            C++;
+        }
+
+        A[j + 1] = t;
+        M++;
+    }
+    int trud = M + C;
+    return trud;
+}
+
+Vertex *BuildISDP(int L, int R, int A[])
+{
+    if (L > R)
+    {
+        return NULL;
+    }
+    else
+    {
+        int m = (L + R) / 2;
+        Vertex *p = (Vertex *)malloc(sizeof(Vertex));
+        p->Data = A[m];
+        p->Left = BuildISDP(L, m - 1, A);
+        p->Right = BuildISDP(m + 1, R, A);
+        return p;
+    }
+}
+
+void add_DoubleSDP(Vertex **p, int Data)
+{
+    while (*p != NULL)
+    {
+        if (Data < (*p)->Data)
+        {
+            p = &((*p)->Left);
+        }
+        else if (Data > (*p)->Data)
+        {
+            p = &((*p)->Right);
+        }
+        else
+        {
+            return;
+        }
+    }
+    if (*p == NULL)
+    {
+        *p = (Vertex *)malloc(sizeof(Vertex));
+        (*p)->Data = Data;
+        (*p)->Left = NULL;
+        (*p)->Right = NULL;
+    }
+}
+
+Vertex *add_RecursiveSDP(Vertex *p, int Data)
+{
+    if (p == NULL)
+    {
+        p = (Vertex *)malloc(sizeof(Vertex));
+        p->Data = Data;
+        p->Left = NULL;
+        p->Right = NULL;
+    }
+    else if (Data < p->Data)
+    {
+        p->Left = add_RecursiveSDP(p->Left, Data);
+    }
+    else if (Data > p->Data)
+    {
+        p->Right = add_RecursiveSDP(p->Right, Data);
+    }
+    return p;
+}
+
+void PrintStatString(const char *name, Vertex *p)
+{
+    printf("| %-20s | %-10d | %-15d | %-10d | %-15.2f |\n",
+           name,
+           Size(p),
+           CheckSum(p),
+           Height(p),
+           AverageHeight(p));
+    printf("--------------------------------------------------------------------------------------\n");
+}
+
+int main()
+{
+    int initial[N];
+    int sorted[N];
+
+    generator(initial, N);
+    for (int i = 0; i < N; i++)
+    {
+        sorted[i] = initial[i];
+    }
+    insertSort(N, sorted);
+    printf("\033[34m \n\nОтсортированная последовательность: \033[0m");
+    PrintMas(N, sorted);
+
+    Vertex *root = BuildISDP(0, 99, sorted);
+    printf("\033[34m \nОбход для идеально сбалансированного дерева поиска: \033[0m");
+    Left_to_Right(root);
+
+    Vertex *SDP1Root = NULL;
+    for (int i = 0; i < N; i++)
+    {
+        add_DoubleSDP(&SDP1Root, initial[i]);
+    }
+    printf("\033[34m \n \nОбход для случайного дерева поиска с двойной косвенностью: \033[0m");
+    Left_to_Right(SDP1Root);
+
+    Vertex *SDP2Root = NULL;
+    for (int i = 0; i < N; i++)
+    {
+        SDP2Root = add_RecursiveSDP(SDP2Root, initial[i]);
+    }
+    printf("\033[34m \n \nОбход для случайного дерева поиска построенного рекурсивно: \033[0m");
+    Left_to_Right(SDP2Root);
+
+    printf("\n\nСтатистика деревьев:\n");
+    printf("--------------------------------------------------------------------------------------\n");
+    printf("| %-20s | %-10s | %-15s | %-10s | %-15s |\n",
+           "Тип дерева", "Размер", "Контр. сумма", "Высота", "Ср. высота");
+    printf("--------------------------------------------------------------------------------------\n");
+
+    PrintStatString("ИСДП", root);
+    PrintStatString("СДП (двойная)", SDP1Root);
+    PrintStatString("СДП (рекурсия)", SDP2Root);
     return 0;
 }
